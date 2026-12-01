@@ -93,6 +93,18 @@
           <textarea id="notes" name="notes" maxlength="2000"></textarea>
         </div>
 
+        <div class="field">
+          <label for="budget">Budget (optional)</label>
+          <span class="hint" id="budget-hint">Just a rough range, if you have one in mind. It helps us plan the visit.</span>
+          <select id="budget" name="budget" aria-describedby="budget-hint">
+            <option value="Not sure yet" selected>Not sure yet</option>
+            <option value="Under $5,000">Under $5,000</option>
+            <option value="$5,000–$15,000">$5,000–$15,000</option>
+            <option value="$15,000–$30,000">$15,000–$30,000</option>
+            <option value="$30,000+">$30,000+</option>
+          </select>
+        </div>
+
         <fieldset class="field" id="time-field">
           <legend>Best time for a call <span class="req" aria-hidden="true">*</span></legend>
           <div class="options">
