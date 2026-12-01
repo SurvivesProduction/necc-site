@@ -94,15 +94,22 @@
         </div>
 
         <div class="field">
-          <label for="budget">Budget (optional)</label>
-          <span class="hint" id="budget-hint">Just a rough range, if you have one in mind. It helps us plan the visit.</span>
+          <label for="budget">Have a budget in mind? <span class="hint" style="display:inline">(optional)</span></label>
+          <span class="hint" id="budget-hint">No wrong answers. It helps us suggest options that fit, and your written quote is always free with no obligation.</span>
           <select id="budget" name="budget" aria-describedby="budget-hint">
-            <option value="Not sure yet" selected>Not sure yet</option>
+            <option value="Not sure yet" selected>Not sure yet, help me figure it out</option>
             <option value="Under $5,000">Under $5,000</option>
             <option value="$5,000–$15,000">$5,000–$15,000</option>
             <option value="$15,000–$30,000">$15,000–$30,000</option>
             <option value="$30,000+">$30,000+</option>
           </select>
+        </div>
+
+        <div class="field">
+          <label class="opt" for="insurance">
+            <input type="checkbox" id="insurance" name="insurance" value="yes">
+            <span>This may be an insurance claim (storm, wind, hail or tree damage)</span>
+          </label>
         </div>
 
         <fieldset class="field" id="time-field">
