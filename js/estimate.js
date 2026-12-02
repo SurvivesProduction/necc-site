@@ -162,7 +162,7 @@
       'Needs: ' + p.needs.join(', '),
       'Best time for a call: ' + p.best_time,
       'Notes: ' + (p.notes || '(none)'),
-      'Budget: ' + (p.budget || 'Not sure yet'),
+      'Budget: ' + (p.budget || '(not given)'),
       'Insurance: ' + (p.insurance ? 'possible claim' : '(not marked)'),
       'Source: ' + p.source,
       'Card code: ' + (p.card_code || '(none)'),
@@ -183,7 +183,7 @@
     var dl = document.getElementById('fallback-answers');
     dl.textContent = '';
     [['Name', p.name], ['Property address', p.property_address], ['Phone', p.phone], ['Email', p.email || '(none)'],
-     ['What you need', p.needs.join(', ')], ['Best time for a call', p.best_time], ['Anything else', p.notes || '(none)'], ['Budget', p.budget || 'Not sure yet'], ['Insurance', p.insurance ? 'Possible claim' : '(not marked)'],
+     ['What you need', p.needs.join(', ')], ['Best time for a call', p.best_time], ['Anything else', p.notes || '(none)'], ['Budget', p.budget || '(not given)'], ['Insurance', p.insurance ? 'Possible claim' : '(not marked)'],
      ['Callback permission', p.consent_text], ['Signature', p.signature_name]].forEach(function (kv) {
       var dt = document.createElement('dt'); dt.textContent = kv[0];
       var dd = document.createElement('dd'); dd.textContent = kv[1];   // textContent: never HTML
@@ -210,7 +210,7 @@
       needs: Array.prototype.map.call(form.querySelectorAll('input[name="needs"]:checked'), function (i) { return i.value; }),
       notes: f.notes.value.trim(),
       insurance: f.insurance.checked,   // optional, unchecked by default, never validated
-      budget: f.budget.value,   // optional; defaults to "Not sure yet", never validated
+      budget: f.budget.value.trim().slice(0, 100),   // optional free text, never validated
       best_time: form.querySelector('input[name="best_time"]:checked').value,
       source: f.source.value,
       card_code: cardCode,

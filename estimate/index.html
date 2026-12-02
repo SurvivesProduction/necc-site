@@ -96,13 +96,7 @@
         <div class="field">
           <label for="budget">Have a budget in mind? <span class="hint" style="display:inline">(optional)</span></label>
           <span class="hint" id="budget-hint">No wrong answers. It helps us suggest options that fit, and your written quote is always free with no obligation.</span>
-          <select id="budget" name="budget" aria-describedby="budget-hint">
-            <option value="Not sure yet" selected>Not sure yet, help me figure it out</option>
-            <option value="Under $5,000">Under $5,000</option>
-            <option value="$5,000–$15,000">$5,000–$15,000</option>
-            <option value="$15,000–$30,000">$15,000–$30,000</option>
-            <option value="$30,000+">$30,000+</option>
-          </select>
+          <input type="text" id="budget" name="budget" maxlength="100" autocomplete="off" placeholder="e.g. around $10,000, or &quot;not sure yet&quot;" aria-describedby="budget-hint">
         </div>
 
         <div class="field">
