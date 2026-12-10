@@ -1,7 +1,10 @@
 (function () {
   'use strict';
 
-  var TIMEOUT_MS = 10000;      // per attempt
+  // Per attempt. The backend can take well over 10 s on a bad day; giving up early only made people wait longer
+  // (abort, pause, send it all again).
+  var TIMEOUT_MS = 20000;
+  var SLOW_AFTER_MS = 4000;    // when to say "still sending"
   var RETRY_DELAY_MS = 2000;   // one automatic retry after backend failure
   var PENDING_KEY = 'necc_pending_submission';
   var FALLBACK_TO = 'estimates@neccbuilds.com';
@@ -12,6 +15,11 @@
   var fallback = document.getElementById('fallback');
   var formError = document.getElementById('form-error');
   var btn = document.getElementById('submit-btn');
+  var btnLabel = btn.textContent;
+  var sendStatus = document.getElementById('send-status');
+  var retryBtn = document.getElementById('fallback-retry');
+  var sending = false;
+  var lastSent = null;         // {key, id}: pressing Send again with the same answers reuses the id, so no second row
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   // Card code: the postcard's QR opens /estimate/?c=<code>&src=card. Only the code (random, 8 characters) travels; nothing about
@@ -123,9 +131,23 @@
       .then(function (out) { clearTimeout(timer); return out; });
   }
 
+  function setStatus(msg) { if (sendStatus) sendStatus.textContent = msg; }
+
+  function setSending(on) {
+    sending = on;
+    btn.disabled = on;
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    btn.textContent = on ? 'Sending…' : btnLabel;
+  }
+
+  function newId() {
+    return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+  }
+
   function sendWithRetry(url, payload) {
     return attempt(url, payload).then(function (r) {
       if (r.kind !== 'backend') return r;
+      setStatus('That didn’t go through yet. Trying once more, please keep this page open.');
       return new Promise(function (res) { setTimeout(res, RETRY_DELAY_MS); }).then(function () { return attempt(url, payload); });
     });
   }
@@ -194,15 +216,23 @@
     window.scrollTo(0, 0);
   }
 
+  // Back to the form with everything still filled in.
+  if (retryBtn) retryBtn.addEventListener('click', function () {
+    fallback.hidden = true;
+    form.hidden = false;
+    btn.focus();
+  });
+
   // ---- Submit ----------------------------------------------------------------
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) return;
     formError.hidden = true;
     if (!validate()) return;
 
     var f = form.elements;
     var payload = {
-      submission_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2)),
+      submission_id: '',
       name: f.name.value.trim(),
       property_address: f.property_address.value.trim(),
       phone: f.phone.value.trim(),
@@ -223,12 +253,19 @@
       elapsed_ms: Date.now() - loadedAt
     };
 
-    btn.disabled = true;
-    var label = btn.textContent;
-    btn.textContent = 'Sending…';
+    var key = JSON.stringify(payload, function (k, v) { return k === 'elapsed_ms' || k === 'submission_id' ? undefined : v; });
+    if (!lastSent || lastSent.key !== key) lastSent = { key: key, id: newId() };
+    payload.submission_id = lastSent.id;
+
+    setSending(true);
+    setStatus('Sending your request. This can take a few seconds.');
+    var slow = setTimeout(function () { setStatus('Still sending. Please keep this page open.'); }, SLOW_AFTER_MS);
 
     sendWithRetry(endpoint(), payload).then(function (r) {
-      if (r.kind === 'ok') {
+      clearTimeout(slow);
+      setStatus('');
+      setSending(false);
+      if (r.kind === 'ok') {   // the only path that says we have it
         clearPending();
         form.hidden = true;
         thanks.hidden = false;
@@ -240,8 +277,6 @@
         savePending(payload);   // resent automatically next time this page loads
         showFallback(payload);
       }
-      btn.disabled = false;
-      btn.textContent = label;
     });
   });
 })();
