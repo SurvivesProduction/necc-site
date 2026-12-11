@@ -131,6 +131,7 @@ h2.rule::after { content: ""; display: block; width: 3.5rem; height: 5px; backgr
 .site-footer a { color: var(--yellow); }
 .site-footer a[href^="tel:"], .site-footer a[href^="mailto:"] { white-space: nowrap; }
 .site-footer p { margin: 0 0 0.6rem; }
+.site-footer .built-by { margin-top: 1rem; font-size: 0.85rem; opacity: 0.75; }
 .site-footer .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Estimate form */
