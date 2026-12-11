@@ -61,8 +61,7 @@
     email: 'That email address doesn’t look right.',
     needs: 'Please pick at least one.',
     time: 'Please pick a time for our call.',
-    consent: 'Please check the box so we can call you back.',
-    signature: 'Please type your full name as your signature.'
+    signature: 'Please type your full name, or uncheck the text-message box.'
   };
 
   function digits10(v) {
@@ -70,6 +69,16 @@
     if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
     return d.length === 10 && /^[2-9]/.test(d) ? d : null;
   }
+
+  // The signature belongs to the optional text-message box: shown only when it is ticked.
+  function syncSignature() {
+    var on = form.elements.consent.checked;
+    document.getElementById('signature-field').hidden = !on;
+    if (!on) setErr('signature', '', form.elements.signature_name);
+  }
+  form.elements.consent.addEventListener('change', syncSignature);
+  window.addEventListener('pageshow', syncSignature);   // the browser may restore a ticked box on "back"
+  syncSignature();
 
   var phone = document.getElementById('phone');
   phone.addEventListener('blur', function () {
@@ -99,8 +108,7 @@
     check('email', em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em), f.email);
     check('needs', !form.querySelectorAll('input[name="needs"]:checked').length, form.querySelector('input[name="needs"]'));
     check('time', !form.querySelector('input[name="best_time"]:checked'), form.querySelector('input[name="best_time"]'));
-    check('consent', !f.consent.checked, f.consent);
-    check('signature', !f.signature_name.value.trim(), f.signature_name);
+    check('signature', f.consent.checked && !f.signature_name.value.trim(), f.signature_name);   // the box itself is optional
     if (firstBad === f.email) document.getElementById('more').open = true;   // a closed section would hide the error
     if (firstBad) firstBad.focus();
     return !firstBad;
@@ -199,10 +207,8 @@
       'Source: ' + p.source,
       'Card code: ' + (p.card_code || '(none)'),
       '',
-      'Callback permission, exact wording shown on the form:',
-      '"' + p.consent_text + '"',
-      'Box checked: ' + (p.consent ? 'Yes' : 'No'),
-      'Signature (typed): ' + p.signature_name,
+      p.consent ? 'OK to text: Yes. Wording shown on the form:\r\n"' + p.consent_text + '"\r\nSignature (typed): ' + p.signature_name
+        : 'OK to text: No (please call)',
       '',
       'Reference: ' + p.submission_id
     ].join('\r\n');
@@ -216,7 +222,7 @@
     dl.textContent = '';
     [['Name', p.name], ['Property address', p.property_address], ['Phone', p.phone], ['Email', p.email || '(none)'],
      ['What you need', p.needs.join(', ')], ['Best time for a call', p.best_time], ['Anything else', p.notes || '(none)'], ['Budget', p.budget || '(not given)'], ['Insurance', p.insurance ? 'Possible claim' : '(not marked)'],
-     ['Callback permission', p.consent_text], ['Signature', p.signature_name]].forEach(function (kv) {
+     ['OK to text', p.consent ? 'Yes, signed ' + p.signature_name : 'No, please call']].forEach(function (kv) {
       var dt = document.createElement('dt'); dt.textContent = kv[0];
       var dd = document.createElement('dd'); dd.textContent = kv[1];   // textContent: never HTML
       dl.appendChild(dt); dl.appendChild(dd);
@@ -256,8 +262,8 @@
       card_code: typedCode() || cardCode,
       consent: f.consent.checked,
       // Exact wording shown on the page, read from the DOM so the record can't drift from what they saw.
-      consent_text: document.getElementById('consent-text').textContent.trim(),
-      signature_name: f.signature_name.value.trim(),
+      consent_text: f.consent.checked ? document.getElementById('consent-text').textContent.trim() : '',
+      signature_name: f.consent.checked ? f.signature_name.value.trim() : '',
       user_agent: navigator.userAgent,
       company_website: f.company_website.value, // honeypot
       elapsed_ms: Date.now() - loadedAt
