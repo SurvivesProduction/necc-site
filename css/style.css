@@ -193,3 +193,8 @@ noscript .form-error { display: block; }
 .answers dt { font-weight: 700; margin-top: 0.6rem; }
 .answers dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reg-note { margin: .75rem 0 0; font-size: .9rem; color: var(--muted, #555); }
+.prose { padding-top: 2rem; padding-bottom: 3rem; max-width: 44rem; }
+.prose h2 { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; margin: 2rem 0 0.5rem; }
+.prose ul { padding-left: 1.25rem; }
+.prose .updated { color: var(--muted, #555); font-size: 0.95rem; }
+.consent-note { margin: 0.35rem 0 0 2.1rem; font-size: 0.95rem; }
