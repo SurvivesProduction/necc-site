@@ -33,6 +33,14 @@
   var source = /^[a-z0-9_-]{1,40}$/i.test(srcParam) ? srcParam : (cardCode ? 'card' : 'direct');
   document.getElementById('src').value = source;
 
+  // No code in the link: let a card holder who typed the web address enter it.
+  var codeInput = document.getElementById('card_code_typed');
+  if (codeInput && !cardCode) document.getElementById('code-field').hidden = false;
+  function typedCode() {
+    var c = codeInput ? codeInput.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : '';
+    return c.length === 8 ? c : '';
+  }
+
   // ---- Web-app URL -------------------------------------------------------
   function endpoint() {
     // TEST HOOK (filming/QA only): /estimate/?backend=dead swaps in a deliberately invalid URL so the
@@ -92,6 +100,7 @@
     check('time', !form.querySelector('input[name="best_time"]:checked'), form.querySelector('input[name="best_time"]'));
     check('consent', !f.consent.checked, f.consent);
     check('signature', !f.signature_name.value.trim(), f.signature_name);
+    if (firstBad === f.email) document.getElementById('more').open = true;   // a closed section would hide the error
     if (firstBad) firstBad.focus();
     return !firstBad;
   }
@@ -242,8 +251,8 @@
       insurance: f.insurance.checked,   // optional, unchecked by default, never validated
       budget: f.budget.value.trim().slice(0, 100),   // optional free text, never validated
       best_time: form.querySelector('input[name="best_time"]:checked').value,
-      source: f.source.value,
-      card_code: cardCode,
+      source: !cardCode && typedCode() ? 'card' : f.source.value,
+      card_code: cardCode || typedCode(),
       consent: f.consent.checked,
       // Exact wording shown on the page, read from the DOM so the record can't drift from what they saw.
       consent_text: document.getElementById('consent-text').textContent.trim(),

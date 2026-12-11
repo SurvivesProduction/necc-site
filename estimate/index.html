@@ -67,12 +67,6 @@
           <p class="field-error" id="err-phone" hidden></p>
         </div>
 
-        <div class="field">
-          <label for="email">Email <span class="hint" style="display:inline">(optional)</span></label>
-          <input type="email" id="email" name="email" autocomplete="email" maxlength="200">
-          <p class="field-error" id="err-email" hidden></p>
-        </div>
-
         <fieldset class="field" id="needs-field">
           <legend>What do you need? <span class="req" aria-hidden="true">*</span> <span class="hint" style="display:inline">(pick at least one)</span></legend>
           <div class="options">
@@ -87,6 +81,33 @@
           </div>
           <p class="field-error" id="err-needs" hidden></p>
         </fieldset>
+
+        <fieldset class="field" id="time-field">
+          <legend>Best time for a call <span class="req" aria-hidden="true">*</span></legend>
+          <div class="options">
+            <label class="opt"><input type="radio" name="best_time" value="Weekday morning"><span>Weekday morning</span></label>
+            <label class="opt"><input type="radio" name="best_time" value="Weekday afternoon"><span>Weekday afternoon</span></label>
+            <label class="opt"><input type="radio" name="best_time" value="Weekday evening"><span>Weekday evening</span></label>
+            <label class="opt"><input type="radio" name="best_time" value="Saturday"><span>Saturday</span></label>
+          </div>
+          <p class="field-error" id="err-time" hidden></p>
+        </fieldset>
+
+        <!-- Shown only when the link carried no card code (someone typed the web address). -->
+        <div class="field" id="code-field" hidden>
+          <label for="card_code_typed">Got our postcard? <span class="hint" style="display:inline">(optional)</span></label>
+          <span class="hint" id="code-hint">Type the 8-character code printed under the QR code.</span>
+          <input type="text" id="card_code_typed" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-hint">
+        </div>
+
+        <details class="field" id="more">
+          <summary>Add details (optional): email, notes, budget, insurance</summary>
+
+        <div class="field">
+          <label for="email">Email <span class="hint" style="display:inline">(optional)</span></label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="200">
+          <p class="field-error" id="err-email" hidden></p>
+        </div>
 
         <div class="field">
           <label for="notes">Anything else we should know? <span class="hint" style="display:inline">(optional)</span></label>
@@ -105,16 +126,7 @@
           </div>
         </div>
 
-        <fieldset class="field" id="time-field">
-          <legend>Best time for a call <span class="req" aria-hidden="true">*</span></legend>
-          <div class="options">
-            <label class="opt"><input type="radio" name="best_time" value="Weekday morning"><span>Weekday morning</span></label>
-            <label class="opt"><input type="radio" name="best_time" value="Weekday afternoon"><span>Weekday afternoon</span></label>
-            <label class="opt"><input type="radio" name="best_time" value="Weekday evening"><span>Weekday evening</span></label>
-            <label class="opt"><input type="radio" name="best_time" value="Saturday"><span>Saturday</span></label>
-          </div>
-          <p class="field-error" id="err-time" hidden></p>
-        </fieldset>
+        </details>
 
         <!-- Honeypot: real people never see or fill this. -->
         <div class="hp" aria-hidden="true">

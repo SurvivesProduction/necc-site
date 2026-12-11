@@ -149,6 +149,8 @@ input[type="text"], input[type="tel"], input[type="email"], textarea, select {
 }
 textarea { min-height: 7rem; resize: vertical; }
 .options { display: grid; gap: 0.4rem; }
+details.field > summary { cursor: pointer; font-weight: 700; padding: 0.6rem 0; color: var(--spruce); }
+details.field[open] > summary { margin-bottom: 0.8rem; }
 .opt { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 48px; padding: 0.55rem 0.75rem; background: var(--white); border: 2px solid #5b6a63; border-radius: 4px; cursor: pointer; }
 .opt input { width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; flex: none; accent-color: var(--spruce); }
 .opt span { flex: 1; }
