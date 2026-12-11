@@ -1,6 +1,7 @@
-// The one line: paste the contractor's Acorn Finance link between the quotes. It drives the estimate-page button, the
-// postcard's financing QR and scripts/financing_qr.py. While it is the .invalid stand-in, the button stays hidden and
-// no mailing file can be built.
+// The one line: paste the contractor's Acorn Finance link between the quotes. It drives the website's financing buttons,
+// the postcard's financing QR and scripts/financing_qr.py. While it is the .invalid stand-in, every financing block stays
+// hidden and no mailing file can be built.
+// The link is used exactly as written: never add anything about the visitor to it, and no redirect or tracking in front of it.
 window.NECC_FINANCING_URL = "https://financing-link-not-set.invalid/";
 
 (function () {
@@ -8,8 +9,10 @@ window.NECC_FINANCING_URL = "https://financing-link-not-set.invalid/";
   var url;
   try { url = new URL(window.NECC_FINANCING_URL); } catch (e) { return; }
   if (url.protocol !== 'https:' || /\.invalid$/i.test(url.hostname)) return;
-  var box = document.getElementById('financing');
-  if (!box) return;
-  document.getElementById('financing-link').href = url.href;
-  box.hidden = false;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-financing]'), function (box) {
+    var link = box.querySelector('a.financing-link');
+    if (!link) return;
+    link.href = url.href;
+    box.hidden = false;
+  });
 })();

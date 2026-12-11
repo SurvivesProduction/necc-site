@@ -179,6 +179,17 @@
         <a class="btn" href="/estimate/?src=website">Free estimate</a>
       </div>
     </section>
+
+    <!-- Financing: after the estimate buttons, never instead of them. Hidden until js/financing.js holds a real link. -->
+    <section id="financing-section" class="alt" aria-labelledby="financing-heading" data-financing hidden>
+      <div class="wrap financing-text">
+        <h2 class="rule" id="financing-heading">Financing</h2>
+        <p>Financing available through Acorn Finance. Start with your <a href="/estimate/?src=website">free estimate</a>; financing is optional.</p>
+        <p class="hint">Checking your options won't affect your credit score. If you move forward with an offer, a hard credit check may, and that can affect it.</p>
+        <p><a class="btn btn-outline financing-link" target="_blank" rel="noopener" referrerpolicy="strict-origin">Check financing options</a></p>
+        <p class="hint">Opens Acorn Finance in a new tab. Back to NECC: close that tab and this page is still here.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -194,5 +205,6 @@
     </div>
   </footer>
   <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+  <script src="/js/financing.js?v=2"></script>
 </body>
 </html>
