@@ -73,7 +73,9 @@
   // The signature belongs to the optional text-message box: shown only when it is ticked.
   function syncSignature() {
     var on = form.elements.consent.checked;
-    document.getElementById('signature-field').hidden = !on;
+    var field = document.getElementById('signature-field');
+    if (!field) return;   // a cached older page: its signature box is always showing
+    field.hidden = !on;
     if (!on) setErr('signature', '', form.elements.signature_name);
   }
   form.elements.consent.addEventListener('change', syncSignature);
