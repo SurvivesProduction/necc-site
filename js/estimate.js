@@ -35,7 +35,8 @@
 
   // No code in the link: let a card holder who typed the web address enter it.
   var codeInput = document.getElementById('card_code_typed');
-  if (codeInput && !cardCode) document.getElementById('code-field').hidden = false;
+  var linkCodeOk = cardCode.replace(/-/g, '').length === 8;   // a cut-off link gets the box too
+  if (codeInput && !linkCodeOk) document.getElementById('code-field').hidden = false;
   function typedCode() {
     var c = codeInput ? codeInput.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase() : '';
     return c.length === 8 ? c : '';
@@ -251,8 +252,8 @@
       insurance: f.insurance.checked,   // optional, unchecked by default, never validated
       budget: f.budget.value.trim().slice(0, 100),   // optional free text, never validated
       best_time: form.querySelector('input[name="best_time"]:checked').value,
-      source: !cardCode && typedCode() ? 'card' : f.source.value,
-      card_code: cardCode || typedCode(),
+      source: typedCode() && f.source.value === 'direct' ? 'card' : f.source.value,
+      card_code: typedCode() || cardCode,
       consent: f.consent.checked,
       // Exact wording shown on the page, read from the DOM so the record can't drift from what they saw.
       consent_text: document.getElementById('consent-text').textContent.trim(),
