@@ -18,6 +18,10 @@
   var btnLabel = btn.textContent;
   var sendStatus = document.getElementById('send-status');
   var retryBtn = document.getElementById('fallback-retry');
+  var financingSection = document.getElementById('financing-section');
+  var financingLink = document.querySelector('#thanks-financing a.financing-link');
+  var savedId = '';            // submission_id of the request the backend confirmed
+  var clickLogged = false;
   var sending = false;
   var lastSent = null;         // {key, id}: pressing Send again with the same answers reuses the id, so no second row
   document.getElementById('yr').textContent = new Date().getFullYear();
@@ -182,6 +186,7 @@
       'Phone: ' + p.phone,
       'Email: ' + (p.email || '(none)'),
       'Needs: ' + p.needs.join(', '),
+      'Interested in financing: ' + (p.financing || '(not answered)'),
       'Best time for a call: ' + p.best_time,
       'Notes: ' + (p.notes || '(none)'),
       'Budget: ' + (p.budget || '(not given)'),
@@ -204,13 +209,14 @@
     document.getElementById('fallback-mailto').setAttribute('href', mailtoFor(p));
     var dl = document.getElementById('fallback-answers');
     dl.textContent = '';
-    [['Name', p.name], ['Property address', p.property_address], ['Phone', p.phone], ['Email', p.email || '(none)'],
+    [['Interested in financing', p.financing || '(not answered)'], ['Name', p.name], ['Property address', p.property_address], ['Phone', p.phone], ['Email', p.email || '(none)'],
      ['What you need', p.needs.join(', ')], ['Best time for a call', p.best_time], ['Anything else', p.notes || '(none)'], ['Budget', p.budget || '(not given)'], ['Insurance', p.insurance ? 'Possible claim' : '(not marked)'],
      ['Callback permission', p.consent_text], ['Signature', p.signature_name]].forEach(function (kv) {
       var dt = document.createElement('dt'); dt.textContent = kv[0];
       var dd = document.createElement('dd'); dd.textContent = kv[1];   // textContent: never HTML
       dl.appendChild(dt); dl.appendChild(dd);
     });
+    if (financingSection) financingSection.classList.add('off');   // the only job now is getting the request to us
     fallback.hidden = false;
     fallback.focus();
     window.scrollTo(0, 0);
@@ -220,8 +226,32 @@
   if (retryBtn) retryBtn.addEventListener('click', function () {
     fallback.hidden = true;
     form.hidden = false;
+    if (financingSection) financingSection.classList.remove('off');
     btn.focus();
   });
+
+  // ---- Financing click ---------------------------------------------------------
+  // Tells our own backend which saved request opened the financing link, so the contractor knows who looked. Sends only the
+  // request's id, with no cookies. It never delays or changes the link itself, which the browser opens in a new tab.
+  function logFinancingClick() {
+    var url = endpoint();
+    if (!savedId || clickLogged || !url) return;
+    clickLogged = true;
+    try {
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        credentials: 'omit',
+        keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ event: 'financing_clicked', submission_id: savedId })
+      }).catch(function () { /* not worth bothering the homeowner */ });
+    } catch (e) { /* same */ }
+  }
+  if (financingLink) {
+    financingLink.addEventListener('click', logFinancingClick);
+    financingLink.addEventListener('auxclick', function (e) { if (e.button === 1) logFinancingClick(); });   // middle click
+  }
 
   // ---- Submit ----------------------------------------------------------------
   form.addEventListener('submit', function (e) {
@@ -237,6 +267,7 @@
       property_address: f.property_address.value.trim(),
       phone: f.phone.value.trim(),
       email: f.email.value.trim(),
+      financing: (form.querySelector('input[name="financing"]:checked') || {}).value || '',   // optional, never validated
       needs: Array.prototype.map.call(form.querySelectorAll('input[name="needs"]:checked'), function (i) { return i.value; }),
       notes: f.notes.value.trim(),
       insurance: f.insurance.checked,   // optional, unchecked by default, never validated
@@ -267,6 +298,8 @@
       setSending(false);
       if (r.kind === 'ok') {   // the only path that says we have it
         clearPending();
+        savedId = payload.submission_id;
+        if (financingSection) financingSection.classList.add('off');   // the thank-you step carries its own button
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus();

@@ -168,6 +168,12 @@ form.estimate .btn[aria-busy="true"]::after { content: ""; display: inline-block
 .send-status:empty { margin: 0; }
 .thanks { max-width: 36rem; background: var(--white); border: 3px solid var(--spruce); border-radius: 4px; padding: 1.5rem; }
 .thanks[hidden] { display: none; }
+.financing-offer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1.25rem; }
+.financing-offer p:last-child { margin-bottom: 0; }
+.financing-box { max-width: 36rem; margin-top: 2rem; padding: 1.25rem 0 0; border-top: 1px solid var(--line); }
+.financing-box h2 { font-size: 1.5rem; }
+.financing-box.off { display: none; }
+.financing-text .hint { max-width: 36rem; }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1.25rem; font-weight: 600; }
 noscript .form-error { display: block; }
 

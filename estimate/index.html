@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to form</a>
@@ -124,6 +124,15 @@
 
         <input type="hidden" id="src" name="source" value="">
 
+        <fieldset class="field" id="financing-field">
+          <legend>Interested in financing options? <span class="hint" style="display:inline">(optional)</span></legend>
+          <div class="options">
+            <label class="opt"><input type="radio" name="financing" value="Yes"><span>Yes</span></label>
+            <label class="opt"><input type="radio" name="financing" value="Maybe"><span>Maybe</span></label>
+            <label class="opt"><input type="radio" name="financing" value="No"><span>No</span></label>
+          </div>
+        </fieldset>
+
         <div class="field consent">
           <label class="opt" for="consent">
             <input type="checkbox" id="consent" name="consent" aria-describedby="err-consent">
@@ -156,16 +165,26 @@
       </div>
 
       <div class="thanks" id="thanks" role="status" tabindex="-1" hidden>
-        <h2>Got it, we&rsquo;ll be in touch</h2>
-        <p>We'll give you a call within 1&ndash;2 business days at the time you picked. Questions in the meantime? Call <a href="tel:+18604815640">(860) 481-5640</a>.</p>
+        <h2>Got it, your request is saved</h2>
+        <p>Northeast Corner Construction will call you within 1&ndash;2 business days at the time you picked. Questions in the meantime? Call <a href="tel:+18604815640">(860) 481-5640</a>.</p>
+        <!-- Optional, after the request is saved. Hidden until js/financing.js holds a real link. -->
+        <div class="financing-offer" id="thanks-financing" data-financing hidden>
+          <p><strong>Optional:</strong> financing is available through Acorn Finance. You don't need to do this for your estimate.</p>
+          <p><a class="btn btn-outline financing-link" target="_blank" rel="noopener" referrerpolicy="strict-origin">Check financing options</a></p>
+          <p class="hint">Checking your options won't affect your credit score. If you move forward with an offer, a hard credit check may, and that can affect it.</p>
+          <p class="hint">Opens Acorn Finance in a new tab. Back to NECC: close that tab and this page is still here.</p>
+        </div>
       </div>
 
-      <!-- Financing: hidden until js/financing.js holds a real link. -->
-      <div id="financing" hidden>
-        <p><a class="btn btn-outline" id="financing-link" target="_blank" rel="noopener">Check your financing options</a></p>
-        <p class="hint">Checking your options won't affect your credit score.</p>
-      </div>
-      <script src="/js/financing.js"></script>
+      <!-- Financing: always below the estimate form. Hidden until js/financing.js holds a real link. -->
+      <section class="financing-box" id="financing-section" aria-labelledby="financing-heading" data-financing hidden>
+        <h2 id="financing-heading">Financing</h2>
+        <p>Financing available through Acorn Finance.</p>
+        <p class="hint">Checking your options won't affect your credit score. If you move forward with an offer, a hard credit check may, and that can affect it.</p>
+        <p><a class="btn btn-outline financing-link" target="_blank" rel="noopener" referrerpolicy="strict-origin">Check financing options</a></p>
+        <p class="hint">Opens Acorn Finance in a new tab. Back to NECC: close that tab and this page is still here.</p>
+      </section>
+      <script src="/js/financing.js?v=2"></script>
 
       <a class="back" href="/">&larr; Back to the home page</a>
     </div>
@@ -181,6 +200,6 @@
   </footer>
 
   <script src="/js/config.js"></script>
-  <script src="/js/estimate.js"></script>
+  <script src="/js/estimate.js?v=2"></script>
 </body>
 </html>
