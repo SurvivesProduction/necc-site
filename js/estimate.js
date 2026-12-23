@@ -8,6 +8,7 @@
   var RETRY_DELAY_MS = 2000;   // one automatic retry after backend failure
   var PENDING_KEY = 'necc_pending_submission';
   var FALLBACK_TO = 'estimates@neccbuilds.com';
+  var MIN_FILL_MS = 2500;      // faster than this: ask a human to press Send once more (never drops the lead)
 
   var loadedAt = Date.now();
   var form = document.getElementById('estimate-form');
@@ -19,6 +20,7 @@
   var sendStatus = document.getElementById('send-status');
   var retryBtn = document.getElementById('fallback-retry');
   var sending = false;
+  var fastWarned = false;
   var lastSent = null;         // {key, id}: pressing Send again with the same answers reuses the id, so no second row
   document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -53,8 +55,51 @@
     needs: 'Please pick at least one.',
     time: 'Please pick a time for our call.',
     consent: 'Please check the box so we can call you back.',
-    signature: 'Please type your full name as your signature.'
+    signature: 'Please type your full name as your signature.',
+    nameLike: 'Please use your real name, without a web address.',
+    sigLike: 'Please type your full name, without a web address.',
+    notes: 'Please remove the web links from this box. We only need a few words about the job.'
   };
+
+  var URL_RE = /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|ru|xyz|top|info|biz|io|co)\b)/i;
+  function badPerson(v) { v = v.trim(); return !v || !/[A-Za-z\u00C0-\u024F]/.test(v) || URL_RE.test(v); }
+  function linkCount(v) { return (String(v).match(/https?:\/\/|www\./gi) || []).length; }
+
+  // ---- Optional Turnstile (config flag, OFF by default; see docs/spam-site-side.md) ----
+  var TS = window.NECC_TURNSTILE || {};
+  var tsOn = TS.enabled === true && typeof TS.sitekey === 'string' && TS.sitekey.length > 0;
+  var tsState = tsOn ? 'pending' : 'off';   // off | pending | ok | unavailable
+  var tsToken = '';
+  var tsWidget = null;
+  var tsBox = null;
+
+  function initTurnstile() {
+    if (!tsOn) return;
+    tsBox = document.createElement('div');
+    tsBox.id = 'turnstile-box';
+    form.insertBefore(tsBox, btn);
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.onload = function () {
+      try {
+        tsWidget = window.turnstile.render(tsBox, {
+          sitekey: TS.sitekey,
+          callback: function (t) { tsToken = t; tsState = 'ok'; },
+          'expired-callback': function () { tsToken = ''; tsState = 'pending'; },
+          'error-callback': function () { tsToken = ''; tsState = 'unavailable'; }   // never lock a customer out
+        });
+      } catch (e) { tsState = 'unavailable'; }
+    };
+    s.onerror = function () { tsState = 'unavailable'; };
+    document.head.appendChild(s);
+  }
+  function resetTurnstile() {
+    if (!tsOn || tsState === 'unavailable') return;
+    tsToken = ''; tsState = 'pending';
+    try { window.turnstile.reset(tsWidget); } catch (e) { tsState = 'unavailable'; }
+  }
+  initTurnstile();
 
   function digits10(v) {
     var d = String(v).replace(/\D/g, '');
@@ -79,11 +124,16 @@
   function validate() {
     var f = form.elements;
     var firstBad = null;
-    function check(key, bad, el) {
-      setErr(key, bad ? ERR[key] : '', el);
+    function check(key, bad, el, msg) {
+      if (key === 'notes' && !document.getElementById('err-notes') && el) {   // the page has no slot for this one: add it
+        var np = document.createElement('p');
+        np.className = 'field-error'; np.id = 'err-notes'; np.hidden = true;
+        el.parentNode.appendChild(np);
+      }
+      setErr(key, bad ? (msg || ERR[key]) : '', el);
       if (bad && !firstBad) firstBad = el || document.getElementById(key);
     }
-    check('name', !f.name.value.trim(), f.name);
+    check('name', badPerson(f.name.value), f.name, f.name.value.trim() ? ERR.nameLike : ERR.name);
     check('address', !f.property_address.value.trim(), f.property_address);
     check('phone', !digits10(f.phone.value), f.phone);
     var em = f.email.value.trim();
@@ -91,7 +141,8 @@
     check('needs', !form.querySelectorAll('input[name="needs"]:checked').length, form.querySelector('input[name="needs"]'));
     check('time', !form.querySelector('input[name="best_time"]:checked'), form.querySelector('input[name="best_time"]'));
     check('consent', !f.consent.checked, f.consent);
-    check('signature', !f.signature_name.value.trim(), f.signature_name);
+    check('signature', badPerson(f.signature_name.value), f.signature_name, f.signature_name.value.trim() ? ERR.sigLike : ERR.signature);
+    check('notes', linkCount(f.notes.value) >= 3, f.notes);
     if (firstBad) firstBad.focus();
     return !firstBad;
   }
@@ -231,6 +282,24 @@
     if (!validate()) return;
 
     var f = form.elements;
+    // Honeypot filled: a bot. Show the normal thanks, send nothing, store nothing. (The server checks too.)
+    if (f.company_website.value.trim()) {
+      form.hidden = true;
+      thanks.hidden = false;
+      return;
+    }
+    // Time trap: a form filled in under MIN_FILL_MS gets one polite "check and press Send again".
+    if (Date.now() - loadedAt < MIN_FILL_MS && !fastWarned) {
+      fastWarned = true;
+      showFormError('That was quick! Please check your answers, then press Send again.');
+      return;
+    }
+    // Turnstile on and not solved yet: wait for the check (unavailable lets the customer through).
+    if (tsOn && tsState === 'pending') {
+      showFormError('Please complete the quick check just above the Send button, then press Send again.');
+      return;
+    }
+
     var payload = {
       submission_id: '',
       name: f.name.value.trim(),
@@ -250,10 +319,12 @@
       signature_name: f.signature_name.value.trim(),
       user_agent: navigator.userAgent,
       company_website: f.company_website.value, // honeypot
-      elapsed_ms: Date.now() - loadedAt
+      elapsed_ms: Date.now() - loadedAt,
+      turnstile_state: tsState === 'pending' ? 'unavailable' : tsState,
+      turnstile_token: tsState === 'ok' ? tsToken : ''
     };
 
-    var key = JSON.stringify(payload, function (k, v) { return k === 'elapsed_ms' || k === 'submission_id' ? undefined : v; });
+    var key = JSON.stringify(payload, function (k, v) { return k === 'elapsed_ms' || k === 'submission_id' || k === 'turnstile_token' || k === 'turnstile_state' ? undefined : v; });
     if (!lastSent || lastSent.key !== key) lastSent = { key: key, id: newId() };
     payload.submission_id = lastSent.id;
 
@@ -272,8 +343,11 @@
         thanks.focus();
         window.scrollTo(0, 0);
       } else if (r.kind === 'validation') {
+        resetTurnstile();
         showFormError(r.error || 'Please check the form and try again.');
       } else {
+        resetTurnstile();
+        payload.turnstile_token = '';   // single use; the resend carries none
         savePending(payload);   // resent automatically next time this page loads
         showFallback(payload);
       }

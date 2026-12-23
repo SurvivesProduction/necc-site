@@ -59,6 +59,7 @@ Server rules once Turnstile is on:
    next visit, and Turnstile tokens are single use and expire after 300 s, so a
    resent payload carries `turnstile_token: ""` and `turnstile_state` as saved.
    An already stored id is answered `{ok:true}` without re-verifying.
+   A resend therefore can arrive as `turnstile_state: "ok"` with an empty token: after the dedupe check, treat that as `NO_CHALLENGE`, not as spam.
 2. `ok` + token: POST to Cloudflare siteverify with the secret (kept in Script
    Properties, never in this repo). `success:false` = treat as spam (fake
    `{ok:true}`, no row).
