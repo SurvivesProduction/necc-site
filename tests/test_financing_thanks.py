@@ -74,7 +74,7 @@ with sync_playwright() as p:
     pg.wait_for_selector("#thanks", state="visible", timeout=15000)
     ok("success screen shows the thank-you text", "got it" in pg.inner_text("#thanks").lower())
     ok("success screen: financing link is visible", vis(pg))
-    ok("success screen: wording is exactly right", pg.inner_text("#financing-link").strip() == WORDING, pg.inner_text("#financing-link"))
+    ok("success screen: wording is exactly right", pg.text_content("#financing-link").strip() == WORDING, pg.text_content("#financing-link"))
     ok("success screen: href equals the Acorn link exactly", pg.get_attribute("#financing-link", "href") == URL, str(pg.get_attribute("#financing-link", "href")))
     ok("success screen: rel has noopener and noreferrer", set((pg.get_attribute("#financing-link", "rel") or "").split()) >= {"noopener", "noreferrer"})
     ok("success screen: opens in a new tab", pg.get_attribute("#financing-link", "target") == "_blank")
