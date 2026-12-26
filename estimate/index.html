@@ -165,13 +165,13 @@
       <div class="thanks" id="thanks" role="status" tabindex="-1" hidden>
         <h2>Got it, we&rsquo;ll be in touch</h2>
         <p>We'll give you a call within 1&ndash;2 business days at the time you picked. Questions in the meantime? Call <a href="tel:+18604815640">(860) 481-5640</a>.</p>
+        <!-- Financing: inside the thank-you block, so it can only show after a successful send. Hidden unless js/financing.js holds a real https link. -->
+        <div id="financing" hidden>
+          <p><a class="btn btn-outline" id="financing-link" target="_blank" rel="noopener noreferrer">Ask about financing for qualifying homeowners</a></p>
+          <p class="hint">This button opens our financing partner's site.</p>
+        </div>
       </div>
 
-      <!-- Financing: hidden until js/financing.js holds a real link. -->
-      <div id="financing" hidden>
-        <p><a class="btn btn-outline" id="financing-link" target="_blank" rel="noopener">Check your financing options</a></p>
-        <p class="hint">Checking your options won't affect your credit score.</p>
-      </div>
       <script src="/js/financing.js"></script>
 
       <a class="back" href="/">&larr; Back to the home page</a>
